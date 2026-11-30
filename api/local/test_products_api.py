@@ -316,4 +316,19 @@ def test_delete_nonexistent_product():
                 assert_product_not_found(final_response)
              
         
-    
+def test_create_product_without_name():
+    url = f"{BASE_URL}/products"
+    payload = {
+        "price": 1500
+    }
+    response = requests.post(url, json=payload, timeout=10)
+
+    assert response.status_code == 422
+
+    data = response.json()
+    validate(data, validation_error_schema)
+    assert len(data["detail"]) == 1
+    error = data["detail"][0]
+    assert error["type"] == "missing"
+    assert error["loc"] == ["body", "name"]
+    assert error["msg"] == "Field required"
