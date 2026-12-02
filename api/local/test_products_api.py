@@ -332,3 +332,24 @@ def test_create_product_without_name():
     assert error["type"] == "missing"
     assert error["loc"] == ["body", "name"]
     assert error["msg"] == "Field required"
+    
+def test_create_product_with_empty_name():
+    url = f"{BASE_URL}/products"
+    payload = {
+        "name": "",
+        "price": 1500
+    }
+    response = requests.post(url, json=payload, timeout=10)
+
+    assert response.status_code == 422
+
+    
+def test_create_product_with_whitespace_name():
+    url = f"{BASE_URL}/products"
+    payload = {
+        "name": "",
+        "price": 1500
+    }
+    response = requests.post(url, json=payload, timeout=10)
+
+    assert response.status_code == 422
