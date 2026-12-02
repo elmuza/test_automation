@@ -347,7 +347,7 @@ def test_create_product_with_empty_name():
 def test_create_product_with_whitespace_name():
     url = f"{BASE_URL}/products"
     payload = {
-        "name": "",
+        "name": "  ",
         "price": 1500
     }
     response = requests.post(url, json=payload, timeout=10)
