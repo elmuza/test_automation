@@ -333,6 +333,7 @@ def test_create_product_without_name():
     assert error["loc"] == ["body", "name"]
     assert error["msg"] == "Field required"
     
+    
 def test_create_product_with_empty_name():
     url = f"{BASE_URL}/products"
     payload = {
@@ -342,6 +343,15 @@ def test_create_product_with_empty_name():
     response = requests.post(url, json=payload, timeout=10)
 
     assert response.status_code == 422
+    
+    data = response.json()
+    validate(data, validation_error_schema)
+    assert len(data["detail"]) == 1
+    error = data["detail"][0]
+    assert error["type"] == "string_too_short"
+    assert error["loc"] == ["body", "name"]
+    assert error["ctx"] == {"min_length": 1}
+ 
 
     
 def test_create_product_with_whitespace_name():
@@ -354,6 +364,14 @@ def test_create_product_with_whitespace_name():
 
     assert response.status_code == 422
     
+    data = response.json()
+    validate(data, validation_error_schema)
+    assert len(data["detail"]) == 1
+    error = data["detail"][0]
+    assert error["type"] == "string_too_short"
+    assert error["loc"] == ["body", "name"]
+    assert error["ctx"] == {"min_length": 1}
+    
 def test_create_product_with_negative_price():
     url = f"{BASE_URL}/products"
     payload = {
@@ -363,7 +381,14 @@ def test_create_product_with_negative_price():
     response = requests.post(url, json=payload, timeout=10)
 
     assert response.status_code == 422
-
+    
+    data = response.json()
+    validate(data, validation_error_schema)
+    assert len(data["detail"]) == 1
+    error = data["detail"][0]
+    assert error["type"] == "greater_than"
+    assert error["loc"] == ["body", "price"]
+    assert error["ctx"] == {"gt": 0}
 
 def test_create_product_with_zero_price():
     url = f"{BASE_URL}/products"
@@ -374,7 +399,15 @@ def test_create_product_with_zero_price():
     response = requests.post(url, json=payload, timeout=10)
 
     assert response.status_code == 422
- 
+     
+    data = response.json()
+    validate(data, validation_error_schema)
+    assert len(data["detail"]) == 1
+    error = data["detail"][0]
+    assert error["type"] == "greater_than"
+    assert error["loc"] == ["body", "price"]
+    assert error["ctx"] == {"gt": 0}
+    
 
 def test_create_product_with_string_price():
     url = f"{BASE_URL}/products"
@@ -385,7 +418,14 @@ def test_create_product_with_string_price():
     response = requests.post(url, json=payload, timeout=10)
 
     assert response.status_code == 422   
-
+        
+    data = response.json()
+    validate(data, validation_error_schema)
+    assert len(data["detail"]) == 1
+    error = data["detail"][0]
+    assert error["type"] == "int_type"
+    assert error["loc"] == ["body", "price"]
+    assert "ctx" not in error
 
 def test_create_product_with_boolean_price():
     url = f"{BASE_URL}/products"
@@ -396,3 +436,11 @@ def test_create_product_with_boolean_price():
     response = requests.post(url, json=payload, timeout=10)
 
     assert response.status_code == 422
+    
+    data = response.json()
+    validate(data, validation_error_schema)
+    assert len(data["detail"]) == 1
+    error = data["detail"][0]
+    assert error["type"] == "int_type"
+    assert error["loc"] == ["body", "price"]
+    assert "ctx" not in error

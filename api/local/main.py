@@ -1,7 +1,6 @@
-from fastapi import FastAPI
 from fastapi import FastAPI, status, HTTPException
 from typing import Annotated
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel, StringConstraints, Field
 
 
 app = FastAPI()
@@ -28,7 +27,7 @@ class ProductCreate(BaseModel):
             min_length=1
         )
     ]
-    price: int
+    price: int = Field(gt=0, strict=True)
 
 
 @app.get("/")
