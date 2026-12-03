@@ -353,3 +353,46 @@ def test_create_product_with_whitespace_name():
     response = requests.post(url, json=payload, timeout=10)
 
     assert response.status_code == 422
+    
+def test_create_product_with_negative_price():
+    url = f"{BASE_URL}/products"
+    payload = {
+        "name": "Mouse",
+        "price": -1
+    }
+    response = requests.post(url, json=payload, timeout=10)
+
+    assert response.status_code == 422
+
+
+def test_create_product_with_zero_price():
+    url = f"{BASE_URL}/products"
+    payload = {
+        "name": "Mouse",
+        "price": 0
+    }
+    response = requests.post(url, json=payload, timeout=10)
+
+    assert response.status_code == 422
+ 
+
+def test_create_product_with_string_price():
+    url = f"{BASE_URL}/products"
+    payload = {
+        "name": "Mouse",
+        "price": "1500"
+    }
+    response = requests.post(url, json=payload, timeout=10)
+
+    assert response.status_code == 422   
+
+
+def test_create_product_with_boolean_price():
+    url = f"{BASE_URL}/products"
+    payload = {
+        "name": "Mouse",
+        "price": True
+    }
+    response = requests.post(url, json=payload, timeout=10)
+
+    assert response.status_code == 422

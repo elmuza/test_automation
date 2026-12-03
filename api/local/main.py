@@ -1,5 +1,8 @@
 from fastapi import FastAPI
 from fastapi import FastAPI, status, HTTPException
+from typing import Annotated
+from pydantic import BaseModel, StringConstraints
+
 
 app = FastAPI()
 
@@ -18,7 +21,13 @@ next_id = 1
 
 
 class ProductCreate(BaseModel):
-    name: str
+    name: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True,
+            min_length=1
+        )
+    ]
     price: int
 
 
