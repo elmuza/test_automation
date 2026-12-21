@@ -444,3 +444,30 @@ def test_create_product_with_boolean_price():
     assert error["type"] == "int_type"
     assert error["loc"] == ["body", "price"]
     assert "ctx" not in error
+
+def test_update_product_with_invalid_price(created_product):
+    url = f"{BASE_URL}/products/{created_product['id']}"
+    payload = {
+        "name": "Keyboard",
+        "price": -100,
+    }
+
+    response = requests.put(url, json=payload, timeout=10)
+    assert response.status_code == 422
+
+    error_data = response.json()
+    validate(error_data, validation_error_schema)
+    assert len(error_data["detail"]) == 1
+    error = error_data["detail"][0]
+    assert error["type"] == "greater_than"
+    assert error["loc"] == ["body", "price"]
+    assert error["ctx"] == {"gt": 0}
+
+    response_get = requests.get(url, timeout=10)
+    assert response_get.status_code == 200
+
+    product_data = response_get.json()
+    validate(product_data, product_schema)
+    assert product_data["id"] == created_product["id"]
+    assert product_data["name"] == created_product["name"]
+    assert product_data["price"] == created_product["price"]
