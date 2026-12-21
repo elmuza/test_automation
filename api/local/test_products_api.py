@@ -10,6 +10,11 @@ SCHEMAS_DIR = BASE_DIR / "api" / "schemas"
 
 BASE_URL = "http://127.0.0.1:8000"
 
+ADMIN_HEADERS = {
+    "Authorization": "Bearer admin-token"
+}
+
+
 def load_schema(filename):
     schema_path = SCHEMAS_DIR / filename
     with schema_path.open(encoding="utf-8") as file:
@@ -52,6 +57,7 @@ def created_product():
 
     response = requests.delete(
         f"{BASE_URL}/products/{data['id']}",
+        headers=ADMIN_HEADERS,
         timeout=10
     )
     assert response.status_code == 200
@@ -141,7 +147,11 @@ def test_create_product():
 
     finally:
         if product_id is not None:
-            response_del = requests.delete(f'{url}/{product_id}', timeout=10)
+            response_del = requests.delete(
+                f'{url}/{product_id}',
+                headers=ADMIN_HEADERS,
+                timeout=10
+            )
             assert response_del.status_code == 200
             response_get = requests.get(f"{BASE_URL}/products/{data['id']}",
                     timeout=10)
@@ -188,7 +198,11 @@ def test_delete_product():
         data_get = response_get.json()
         validate(data_get, product_schema)
         
-        response_del = requests.delete(product_url, timeout=10)
+        response_del = requests.delete(
+            product_url,
+            headers=ADMIN_HEADERS,
+            timeout=10
+        )
         assert response_del.status_code == 200
         data_del = response_del.json()
         validate(data_del, message_schema)
@@ -203,7 +217,11 @@ def test_delete_product():
             final_response = requests.get(product_url, timeout=10)
             assert final_response.status_code in (200, 404)
             if final_response.status_code == 200:
-                response_delite = requests.delete(product_url, timeout=10)
+                response_delite = requests.delete(
+                    product_url,
+                    headers=ADMIN_HEADERS,
+                    timeout=10
+                )
                 assert response_delite.status_code == 200
                 data_delite = response_delite.json()
                 validate(data_delite, message_schema)
@@ -235,7 +253,11 @@ def test_get_nonexistent_product():
         response = requests.get(product_url, timeout=10)
         assert response.status_code == 200
         
-        response_del = requests.delete(product_url, timeout=10)
+        response_del = requests.delete(
+            product_url,
+            headers=ADMIN_HEADERS,
+            timeout=10
+        )
         assert response_del.status_code == 200
         data_del = response_del.json()
         assert isinstance(data_del, dict)
@@ -250,7 +272,11 @@ def test_get_nonexistent_product():
                 final_response = requests.get(product_url, timeout=10)
                 assert final_response.status_code in (200, 404)
                 if final_response.status_code == 200:
-                    response_delite = requests.delete(product_url, timeout=10)
+                    response_delite = requests.delete(
+                        product_url,
+                        headers=ADMIN_HEADERS,
+                        timeout=10
+                    )
                     assert response_delite.status_code == 200
                     data_delite = response_delite.json()
                     assert isinstance(data_delite, dict)
@@ -281,7 +307,11 @@ def test_delete_nonexistent_product():
         product_id = data_post['id']
         product_url = f"{BASE_URL}/products/{product_id}"
         
-        response_del = requests.delete(product_url, timeout=10)
+        response_del = requests.delete(
+            product_url,
+            headers=ADMIN_HEADERS,
+            timeout=10
+        )
         assert response_del.status_code == 200
         data_del = response_del.json()
         assert isinstance(data_del, dict)
@@ -291,7 +321,11 @@ def test_delete_nonexistent_product():
         response_get = requests.get(product_url, timeout=10)
         assert_product_not_found(response_get)
 
-        response_del_nonexistent = requests.delete(product_url, timeout=10)
+        response_del_nonexistent = requests.delete(
+            product_url,
+            headers=ADMIN_HEADERS,
+            timeout=10
+        )
         assert_product_not_found(response_del_nonexistent)
         
         response_get_after_del = requests.get(product_url, timeout=10)
@@ -302,7 +336,11 @@ def test_delete_nonexistent_product():
             final_response = requests.get(product_url, timeout=10)
             assert final_response.status_code in (200, 404)
             if final_response.status_code == 200:
-                response_delite = requests.delete(product_url, timeout=10)
+                response_delite = requests.delete(
+                    product_url,
+                    headers=ADMIN_HEADERS,
+                    timeout=10
+                )
                 assert response_delite.status_code == 200
                 data_delite = response_delite.json()
                 assert isinstance(data_delite, dict)

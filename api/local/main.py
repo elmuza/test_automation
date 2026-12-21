@@ -1,7 +1,8 @@
 from fastapi import FastAPI, status, HTTPException
 from typing import Annotated
 from pydantic import BaseModel, StringConstraints, Field
-
+from fastapi import Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 app = FastAPI()
 
@@ -29,6 +30,38 @@ class ProductCreate(BaseModel):
     ]
     price: int = Field(gt=0, strict=True)
 
+security = HTTPBearer(auto_error=False)
+
+TOKENS = {
+    "admin-token": "admin",
+    "user-token": "user"
+}
+
+
+def require_admin(
+    credentials: HTTPAuthorizationCredentials | None = Depends(security)
+):
+    if credentials is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Authentication required",
+            headers={"WWW-Authenticate": "Bearer"}
+        )
+
+    role = TOKENS.get(credentials.credentials)
+
+    if role is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid token",
+            headers={"WWW-Authenticate": "Bearer"}
+        )
+
+    if role != "admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Access denied"
+        )
 
 @app.get("/")
 def home():
@@ -60,7 +93,10 @@ def get_product(product_id: int):
 
     return products[product_id]
 
-@app.delete("/products/{product_id}")
+@app.delete(
+    "/products/{product_id}",
+    dependencies=[Depends(require_admin)]
+)
 def delete_product(product_id: int):
     if product_id not in products:
         raise HTTPException(
