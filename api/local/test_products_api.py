@@ -509,3 +509,69 @@ def test_update_product_with_invalid_price(created_product):
     assert product_data["id"] == created_product["id"]
     assert product_data["name"] == created_product["name"]
     assert product_data["price"] == created_product["price"]
+
+
+def test_delete_without_token(created_product):
+    url = f"{BASE_URL}/products/{created_product['id']}"
+
+    response = requests.delete(url, timeout=10)
+    assert response.status_code == 401
+    assert response.headers["WWW-Authenticate"] == "Bearer"
+
+    error_data = response.json()
+    validate(error_data, error_schema)
+    assert error_data["detail"] == "Authentication required"
+
+    response_get = requests.get(url, timeout=10)
+    assert response_get.status_code == 200
+
+    product_data = response_get.json()
+    validate(product_data, product_schema)
+    assert product_data["id"] == created_product["id"]
+    assert product_data["name"] == created_product["name"]
+    assert product_data["price"] == created_product["price"]
+
+
+def test_delete_with_invalid_token(created_product):
+    url = f"{BASE_URL}/products/{created_product['id']}"
+    response_del = requests.delete(
+        url,
+        headers={"Authorization": "Bearer wrong-token"},
+        timeout=10
+    )
+    assert response_del.status_code == 401
+    assert response_del.headers["WWW-Authenticate"] == "Bearer"
+
+    error_data = response_del.json()
+    validate(error_data, error_schema)
+    assert error_data["detail"] == "Invalid token"
+    response_get = requests.get(url, timeout=10)
+    assert response_get.status_code == 200
+    product_data = response_get.json()
+    validate(product_data, product_schema)
+    assert product_data["id"] == created_product["id"]
+    assert product_data["name"] == created_product["name"]
+    assert product_data["price"] == created_product["price"]
+
+
+def test_delete_with_user_token(created_product):
+    url = f"{BASE_URL}/products/{created_product['id']}"
+    response_del = requests.delete(
+        url,
+        headers={"Authorization": "Bearer user-token"},
+        timeout=10
+    )
+    assert response_del.status_code == 403
+
+    error_data = response_del.json()
+    validate(error_data, error_schema)
+    assert error_data["detail"] == "Access denied"
+
+    response_get = requests.get(url, timeout=10)
+    assert response_get.status_code == 200
+
+    product_data = response_get.json()
+    validate(product_data, product_schema)
+    assert product_data["id"] == created_product["id"]
+    assert product_data["name"] == created_product["name"]
+    assert product_data["price"] == created_product["price"]
