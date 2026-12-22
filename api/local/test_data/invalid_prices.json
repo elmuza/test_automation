@@ -1,0 +1,50 @@
+[
+  {
+    "price": -1,
+    "expected_status": 422,
+    "error_type": "greater_than",
+    "expected_ctx": {"gt": 0}
+  },
+  {
+    "price": 0,
+    "expected_status": 422,
+    "error_type": "greater_than",
+    "expected_ctx": {"gt": 0}
+  },
+  {
+    "price": "1500",
+    "expected_status": 422,
+    "error_type": "int_type",
+    "expected_ctx": null
+  },
+  {
+    "price": true,
+    "expected_status": 422,
+    "error_type": "int_type",
+    "expected_ctx": null
+  },
+  {
+    "price": false,
+    "expected_status": 422,
+    "error_type": "int_type",
+    "expected_ctx": null
+  },
+  {
+    "price": null,
+    "expected_status": 422,
+    "error_type": "int_type",
+    "expected_ctx": null
+  },
+  {
+    "price": 10.5,
+    "expected_status": 422,
+    "error_type": "int_type",
+    "expected_ctx": null
+  },
+  {
+    "price": "",
+    "expected_status": 422,
+    "error_type": "int_type",
+    "expected_ctx": null
+  }
+]

@@ -418,83 +418,6 @@ def test_create_product_with_whitespace_name():
     assert error["ctx"] == {"min_length": 1}
     
 @pytest.mark.negative
-def test_create_product_with_negative_price():
-    url = f"{BASE_URL}/products"
-    payload = {
-        "name": "Mouse",
-        "price": -1
-    }
-    response = requests.post(url, json=payload, timeout=10)
-
-    assert response.status_code == 422
-    
-    data = response.json()
-    validate(data, validation_error_schema)
-    assert len(data["detail"]) == 1
-    error = data["detail"][0]
-    assert error["type"] == "greater_than"
-    assert error["loc"] == ["body", "price"]
-    assert error["ctx"] == {"gt": 0}
-
-@pytest.mark.negative
-def test_create_product_with_zero_price():
-    url = f"{BASE_URL}/products"
-    payload = {
-        "name": "Mouse",
-        "price": 0
-    }
-    response = requests.post(url, json=payload, timeout=10)
-
-    assert response.status_code == 422
-     
-    data = response.json()
-    validate(data, validation_error_schema)
-    assert len(data["detail"]) == 1
-    error = data["detail"][0]
-    assert error["type"] == "greater_than"
-    assert error["loc"] == ["body", "price"]
-    assert error["ctx"] == {"gt": 0}
-    
-
-@pytest.mark.negative
-def test_create_product_with_string_price():
-    url = f"{BASE_URL}/products"
-    payload = {
-        "name": "Mouse",
-        "price": "1500"
-    }
-    response = requests.post(url, json=payload, timeout=10)
-
-    assert response.status_code == 422   
-        
-    data = response.json()
-    validate(data, validation_error_schema)
-    assert len(data["detail"]) == 1
-    error = data["detail"][0]
-    assert error["type"] == "int_type"
-    assert error["loc"] == ["body", "price"]
-    assert "ctx" not in error
-
-@pytest.mark.negative
-def test_create_product_with_boolean_price():
-    url = f"{BASE_URL}/products"
-    payload = {
-        "name": "Mouse",
-        "price": True
-    }
-    response = requests.post(url, json=payload, timeout=10)
-
-    assert response.status_code == 422
-    
-    data = response.json()
-    validate(data, validation_error_schema)
-    assert len(data["detail"]) == 1
-    error = data["detail"][0]
-    assert error["type"] == "int_type"
-    assert error["loc"] == ["body", "price"]
-    assert "ctx" not in error
-
-@pytest.mark.negative
 def test_update_product_with_invalid_price(created_product):
     url = f"{BASE_URL}/products/{created_product['id']}"
     payload = {
@@ -590,3 +513,44 @@ def test_delete_with_user_token(created_product):
     assert product_data["id"] == created_product["id"]
     assert product_data["name"] == created_product["name"]
     assert product_data["price"] == created_product["price"]
+
+
+def make_product(name="Mouse", price=1500):
+    return {
+        "name": name,
+        "price": price
+    }
+
+DATA_DIR = Path(__file__).resolve().parent / "test_data"
+
+with (DATA_DIR / "invalid_prices.json").open(
+    encoding="utf-8"
+) as file:
+    cases = json.load(file)
+
+
+@pytest.mark.negative
+@pytest.mark.parametrize("case", cases, ids=[
+        "negative-one", "zero", "numeric-string", "true",
+        "false", "null", "float", "empty-string",
+    ],)
+def test_create_product_with_invalid_price(case):
+    payload = make_product(price=case["price"])
+
+    response = requests.post(
+        f"{BASE_URL}/products",
+        json=payload,
+        timeout=10
+    )
+
+    assert response.status_code == case["expected_status"]
+
+    data = response.json()
+    validate(data, validation_error_schema)
+    assert len(data["detail"]) == 1
+
+    error = data["detail"][0]
+    assert error["type"] == case["error_type"]
+    assert error["loc"] == ["body", "price"]
+    assert error["input"] == case["price"]
+    assert error.get("ctx") == case["expected_ctx"]
