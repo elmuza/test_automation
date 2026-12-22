@@ -102,6 +102,7 @@ def test_update_product(created_product):
     assert data_get['price'] == payload['price']
     assert data_get['id'] == created_product['id']
 
+@pytest.mark.negative
 def test_update_nonexistent_product():
     product_id = 999999
     url = f"{BASE_URL}/products/{product_id}"
@@ -157,6 +158,7 @@ def test_create_product():
                     timeout=10)
             assert_product_not_found(response_get)
             
+@pytest.mark.negative
 def test_create_product_without_price():
     payload = {
         "name": "Keyboard"
@@ -233,6 +235,7 @@ def test_delete_product():
             else:
                 assert_product_not_found(final_response)
                
+@pytest.mark.negative
 def test_get_nonexistent_product():
     payload = {
         "name": "Headphones",
@@ -289,6 +292,7 @@ def test_get_nonexistent_product():
                 else:
                     assert_product_not_found(final_response)
     
+@pytest.mark.negative
 def test_delete_nonexistent_product():
     payload = {
         "name": "Webcam",
@@ -354,6 +358,7 @@ def test_delete_nonexistent_product():
                 assert_product_not_found(final_response)
              
         
+@pytest.mark.negative
 def test_create_product_without_name():
     url = f"{BASE_URL}/products"
     payload = {
@@ -372,6 +377,7 @@ def test_create_product_without_name():
     assert error["msg"] == "Field required"
     
     
+@pytest.mark.negative
 def test_create_product_with_empty_name():
     url = f"{BASE_URL}/products"
     payload = {
@@ -392,6 +398,7 @@ def test_create_product_with_empty_name():
  
 
     
+@pytest.mark.negative
 def test_create_product_with_whitespace_name():
     url = f"{BASE_URL}/products"
     payload = {
@@ -410,6 +417,7 @@ def test_create_product_with_whitespace_name():
     assert error["loc"] == ["body", "name"]
     assert error["ctx"] == {"min_length": 1}
     
+@pytest.mark.negative
 def test_create_product_with_negative_price():
     url = f"{BASE_URL}/products"
     payload = {
@@ -428,6 +436,7 @@ def test_create_product_with_negative_price():
     assert error["loc"] == ["body", "price"]
     assert error["ctx"] == {"gt": 0}
 
+@pytest.mark.negative
 def test_create_product_with_zero_price():
     url = f"{BASE_URL}/products"
     payload = {
@@ -447,6 +456,7 @@ def test_create_product_with_zero_price():
     assert error["ctx"] == {"gt": 0}
     
 
+@pytest.mark.negative
 def test_create_product_with_string_price():
     url = f"{BASE_URL}/products"
     payload = {
@@ -465,6 +475,7 @@ def test_create_product_with_string_price():
     assert error["loc"] == ["body", "price"]
     assert "ctx" not in error
 
+@pytest.mark.negative
 def test_create_product_with_boolean_price():
     url = f"{BASE_URL}/products"
     payload = {
@@ -483,6 +494,7 @@ def test_create_product_with_boolean_price():
     assert error["loc"] == ["body", "price"]
     assert "ctx" not in error
 
+@pytest.mark.negative
 def test_update_product_with_invalid_price(created_product):
     url = f"{BASE_URL}/products/{created_product['id']}"
     payload = {
@@ -511,6 +523,7 @@ def test_update_product_with_invalid_price(created_product):
     assert product_data["price"] == created_product["price"]
 
 
+@pytest.mark.negative
 def test_delete_without_token(created_product):
     url = f"{BASE_URL}/products/{created_product['id']}"
 
@@ -532,6 +545,7 @@ def test_delete_without_token(created_product):
     assert product_data["price"] == created_product["price"]
 
 
+@pytest.mark.negative
 def test_delete_with_invalid_token(created_product):
     url = f"{BASE_URL}/products/{created_product['id']}"
     response_del = requests.delete(
@@ -554,6 +568,7 @@ def test_delete_with_invalid_token(created_product):
     assert product_data["price"] == created_product["price"]
 
 
+@pytest.mark.negative
 def test_delete_with_user_token(created_product):
     url = f"{BASE_URL}/products/{created_product['id']}"
     response_del = requests.delete(
